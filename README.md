@@ -1,190 +1,146 @@
-# RAG — Retrieval-Augmented Generation Experiments
+# Complete RAG Notebook
 
-## Project Title
-RAG — Retrieval-Augmented Generation Experiments
+A hands-on, notebook-by-notebook breakdown of how Retrieval-Augmented Generation (RAG) actually works — not just the "load docs, embed, retrieve" happy path you see in most tutorials, but the parts that actually determine whether your RAG system gives good answers or garbage ones.
 
-## Description
-A research and prototype toolkit for experimenting with Retrieval-Augmented Generation (RAG) patterns in Python. The repository contains notebooks, scripts, sample data, and exports for workflows that include document ingestion/parsing, semantic chunking and preprocessing, query enhancement techniques (expansion, decomposition, HyDE), vector embeddings, and vector-store experiments using ChromaDB. Intended for researchers and engineers exploring retrieval + LLM pipelines.
+I built this while learning RAG properly. Instead of stitching together one big pipeline and hoping it works, I broke every stage into its own notebook so I could actually understand what each piece does, compare different approaches, and see where things tend to break.
 
-## Table of Contents
-- [Features](#features)  
-- [Installation](#installation)  
-- [Usage](#usage)  
-- [Project Structure](#project-structure)  
-- [Dependencies](#dependencies)  
-- [Configuration](#configuration)  
-- [How the Notebooks Work](#how-the-notebooks-work)  
-- [Running a Simple RAG Pipeline](#running-a-simple-rag-pipeline)  
-- [Data & Storage](#data--storage)  
-- [Contributing](#contributing)  
-- [License](#license)  
-- [Contact / Author](#contact--author)
-
-## Features
-- Document ingestion demos for TXT, DOCX, PDF, CSV and Excel with sheet-aware parsing.
-- Semantic chunking and preprocessing experiments (tokenization, overlap, sentence-aware chunking).
-- Query enhancement: expansion, decomposition, HyDE (Hypothetical Document Embeddings).
-- Vector embedding + vector store experiments using Chroma.
-- Notebook-first workflow for rapid interactive exploration and reproducible experiments.
-- Example exports of Chroma DB files for reproducibility.
-
-## Installation (macOS)
-1. Clone the repository:
-   ```bash
-   git clone <repo-url> ~/Desktop/RAG
-   cd ~/Desktop/RAG
-   ```
-2. Install Python 3.11+ (the project uses 3.11 in pyproject). Using pyenv (recommended):
-   ```bash
-   brew install pyenv
-   pyenv install 3.11.8
-   pyenv local 3.11.8
-   ```
-3. Create and activate a virtual environment:
-   ```bash
-   python3.11 -m venv .venv
-   source .venv/bin/activate
-   ```
-4. Install dependencies:
-   - With pip:
-     ```bash
-     pip install -r requirements.txt
-     ```
-   - With poetry (if pyproject.toml used):
-     ```bash
-     brew install poetry
-     poetry install
-     ```
-5. (Optional) Install VS Code Python extension and Jupyter extension for notebook editing.
-
-## Usage
-- Run the main demo script (if present):
-  ```bash
-  python main.py
-  ```
-  This typically runs an end-to-end demo or orchestrates notebook utilities.
-
-- Open and run notebooks via Jupyter or VS Code:
-  ```bash
-  jupyter lab
-  # or
-  code .
-  # then open .ipynb files in VS Code
-  ```
-
-- Key notebooks (open to run step-by-step):
-  - Data ingestion & parsing:
-    - Dataingestionparsing/dataingestion.ipynb
-    - Dataingestionparsing/dataparsingworddoc.ipynb
-    - Dataingestionparsing/dataparsingcsvexcel.ipynb
-  - Chunking & preprocessing:
-    - AdvancedChunkingandPreprocessing/semanticchunking.ipynb
-  - Query enhancement:
-    - QueryExhancement/queryexpansion.ipynb
-    - QueryExhancement/querydecomposition.ipynb
-    - QueryExhancement/HyDE.ipynb
-  - Vector store experiments:
-    - VectorStore/chromadb.ipynb
-
-Examples:
-- Ingest a Word doc, chunk into 500-token segments with 50-token overlap, embed chunks via your embedding model, persist to Chroma, and run k-NN retrieval.
-- Run HyDE notebook to generate hypothetical documents for low-shot retrieval improvement, then re-embed and test retrieval.
-
-## Project Structure (overview)
-- .env — environment variables (API keys). Do not commit secrets.
-- main.py — high-level script or demo runner (if present).
-- requirements.txt / pyproject.toml — dependency manifests.
-- Dataingestionparsing/ — notebooks and sample files for ingestion and parsing.
-  - data/ — sample input documents (word_files, csvs, etc.)
-- AdvancedChunkingandPreprocessing/ — chunking strategy experiments and notes.
-- QueryExhancement/ — notebooks for query expansion, decomposition, HyDE + exported vector DBs (output/).
-- VectorStore/ — experiments with ChromaDB (chromadb.ipynb).
-- HybridRAGSearchTechniques/ — reranking, MMR, hybrid dense+sparse experiments.
-- VectorEmbeddingsandVectorDatabases/ — notes and placeholders for embeddings & DBs.
-
-When inspecting files, look for README-like text in notebook markdown cells and helper .py scripts if present.
-
-## Dependencies
-Refer to requirements.txt and pyproject.toml for exact pinned versions. Commonly used packages in this repo:
-- Python 3.11+
-- langchain (or langchain-core)
-- chromadb
-- sentence-transformers or OpenAI embeddings
-- pandas, openpyxl (Excel)
-- unstructured, python-docx, docx2txt (Word/PDF parsing)
-- python-dotenv (env loading)
-- jupyterlab / ipykernel
-
-Install using:
-```bash
-pip install -r requirements.txt
-```
-
-## Configuration
-- Environment variables are loaded from .env (example present). Do NOT commit actual secrets.
-- Typical environment variables to set:
-  - OPENAI_API_KEY — OpenAI API key (if using OpenAI embeddings/LLM)
-  - GROQ_API_KEY — (present in .env locally) used for Groq provider integrations
-  - CHROMA_SETTINGS — path/config for Chroma DB (if used)
-- Example .env (DO NOT paste real keys):
-  ```
-  OPENAI_API_KEY="sk_..."
-  GROQ_API_KEY="gsk_..."
-  ```
-- Notebook cells typically read .env using python-dotenv or os.environ. Check the top of each notebook for provider-specific setup.
-
-## How the Notebooks Work (concise walkthrough)
-1. Data ingestion notebooks load source files from Dataingestionparsing/data/.
-2. Preprocessing cells clean text, detect language, normalize whitespace, and optionally remove boilerplate.
-3. Chunking notebooks show different strategies:
-   - Fixed-token chunking (tokenizers + overlap)
-   - Sentence-aware chunking (preserve sentence boundaries)
-   - Semantic chunking (use embeddings / clustering to form semantic chunks)
-4. Embedding cells call a chosen embedding model (OpenAI, sentence-transformers, etc.) to produce vectors.
-5. Vector store notebooks persist vectors to Chroma and demonstrate retrieval patterns (k-NN, MMR, reranking).
-6. Query enhancement notebooks generate query variants (expansion, decomposition) or HyDE samples to improve retrieval robustness.
-7. Evaluation cells compare retrieval/answer quality (precision@k, qualitative examples).
-
-## Running a Simple RAG Pipeline (example commands)
-1. Activate venv and set keys:
-   ```bash
-   source .venv/bin/activate
-   export OPENAI_API_KEY="..."   # or set in .env
-   ```
-2. Run a prebuilt script/notebook:
-   ```bash
-   python main.py                # if available
-   # OR run interactively:
-   jupyter lab
-   ```
-3. Steps inside notebook:
-   - Load documents -> preprocess -> chunk -> embed -> persist to Chroma -> run retrieval -> call LLM to synthesize final answer.
-
-## Data & Storage
-- Data directory: Dataingestionparsing/data/
-- Example Chroma DB exports: QueryExhancement/output/.../chroma.sqlite3
-- Chroma persistence uses local SQLite files by default in these experiments — back them up if you need reproducibility.
-
-## Tests
-- No automated test suite detected. For notebooks, prefer reproducible runs via papermill or converting critical flows into small scripts and adding pytest tests.
-
-## Contributing
-- File issues for bugs/feature requests.
-- Fork, create a branch, add changes, and open a PR.
-- When contributing notebooks:
-  - Keep data paths relative.
-  - Include a short markdown cell describing reproducibility steps.
-  - Avoid committing secrets (.env should be in .gitignore).
-  - Add small scripts or unit tests for non-notebook logic where feasible.
-
-## License
-No LICENSE file included. Recommend adding a license (MIT, Apache-2.0, or similar) to clarify reuse terms.
-
-## Contact / Author
-For questions or collaboration, open an issue in this repository or contact the maintainer listed in project metadata.
+If you're learning RAG, or you already have a basic pipeline working and want to understand *why* certain techniques matter, this is meant to be a reference you can dip into folder by folder.
 
 ---
 
-Notes & Security
-- The repository contains an .env file locally; ensure you rotate any exposed keys and add .env to .gitignore to avoid accidental commits.
-- Notebook outputs and DB exports can be large; consider cleaning outputs before committing.
+## What's in here
+
+### 📄 `Dataingestionparsing/`
+This is step one — getting text out of real-world documents. Before you can chunk or embed anything, you need clean text, and that's harder than it sounds.
+
+- `dataingestion.ipynb` — general-purpose document loading
+- `dataparsingworddoc.ipynb` — extracting text from Word docs
+- `dataparsingcsvexcel.ipynb` — parsing CSVs and Excel files, sheet-aware (so it doesn't choke on multi-sheet workbooks)
+- `data/` — sample files used across these notebooks
+
+**Why it's here:** most RAG guides assume your input is already plain text. It never is. PDFs have weird formatting, Word docs have embedded tables, Excel files have multiple sheets. This folder deals with that mess up front.
+
+---
+
+### ✂️ `AdvancedChunkingandPreprocessing/`
+Once you have clean text, you can't just dump the whole document into a vector database — you need to split it into smaller pieces ("chunks") that can be individually embedded and retrieved.
+
+- `semanticchunking.ipynb` — compares chunking strategies: fixed-size with overlap, sentence-aware splitting, and semantic chunking (using embeddings to detect where the topic actually shifts, instead of just cutting every N tokens)
+
+**Why it's here:** bad chunking is one of the most common — and most overlooked — reasons a RAG system gives bad answers. If you cut a chunk mid-sentence or mid-idea, you lose context, and the model retrieves fragments that don't actually answer the question. This folder is about getting that right.
+
+---
+
+### 🔍 `QueryExhancement/`
+This folder isn't about the documents at all — it's about improving the *question* before it's used to search.
+
+- `queryexpansion.ipynb` — generating related search terms so you're not relying on one exact phrasing
+- `querydecomposition.ipynb` — breaking a complex, multi-part question into smaller sub-questions
+- `HyDE.ipynb` — Hypothetical Document Embeddings: the model writes a fake "ideal answer" to the question first, then searches using *that* instead of the raw question, which often matches better against how the real documents are written
+
+**Why it's here:** users ask messy, vague, or oddly phrased questions. These techniques translate that into something that actually matches the way information is stored in your documents — which has a bigger impact on retrieval quality than most people expect.
+
+---
+
+### 🧠 `VectorEmbeddingsandVectorDatabases/`
+The conceptual/reference folder — notes on how text gets turned into vectors, and how vector databases store and search them.
+
+**Why it's here:** it's easy to use embeddings as a black box. This is here for anyone who wants to actually understand what's happening before jumping into the hands-on vector store notebook.
+
+---
+
+### 🗄️ `VectorStore/`
+Where the theory becomes practice.
+
+- `chromadb.ipynb` — persisting embeddings to ChromaDB and running retrieval (k-NN search) against them
+
+**Why it's here:** this is retrieval actually working end to end — turning a query into a vector, searching a real vector database, and getting matching chunks back.
+
+---
+
+### 🔀 `HybridRAGSearchTechniques/`
+Combines more than one search strategy instead of relying purely on vector similarity.
+
+Covers:
+- Dense + sparse hybrid search (vector similarity *and* keyword matching, combined)
+- Reranking (reordering retrieved results by relevance before they go to the LLM)
+- MMR — Maximal Marginal Relevance (reducing redundant, near-duplicate results in the retrieved set)
+
+**Why it's here:** pure vector search misses exact keyword matches sometimes, and pure keyword search misses meaning-based matches. This is generally the difference between a RAG demo and something that holds up in production.
+
+---
+
+### Root files
+- **`main.py`** — a runnable script that ties together a simple end-to-end demo of the pipeline
+- **`requirements.txt`** / **`pyproject.toml`** — dependencies (Python 3.11+)
+- **`VectorStoreand VectorDatabase.pdf`** — written notes/reference material on vector stores
+- **`.gitignore`** — excludes local files like `.env` from version control
+
+---
+
+## Getting started (macOS)
+
+```bash
+git clone <repo-url> ~/Desktop/RAG
+cd ~/Desktop/RAG
+
+# Recommended: pyenv for Python 3.11
+brew install pyenv
+pyenv install 3.11.8
+pyenv local 3.11.8
+
+python3.11 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Then either run the demo script:
+
+```bash
+python main.py
+```
+
+or open the notebooks directly:
+
+```bash
+jupyter lab
+# or
+code .
+```
+
+## Environment variables
+
+Create a `.env` file (never commit this) with whatever providers you're using:
+
+```
+OPENAI_API_KEY="sk_..."
+GROQ_API_KEY="gsk_..."
+```
+
+## A rough path through the notebooks
+
+If you want to go in order rather than jumping to what interests you:
+
+1. `Dataingestionparsing/` — load and parse your documents
+2. `AdvancedChunkingandPreprocessing/` — split them into chunks
+3. `VectorEmbeddingsandVectorDatabases/` — understand embeddings conceptually
+4. `VectorStore/` — embed and persist chunks to ChromaDB
+5. `QueryExhancement/` — improve how queries are formed
+6. `HybridRAGSearchTechniques/` — combine retrieval strategies for better results
+
+## Contributing
+
+Open an issue or PR if you spot something worth improving. When adding notebooks, keep data paths relative and include a short markdown cell explaining how to reproduce your results.
+
+## License
+
+No license file yet — recommend adding MIT or Apache-2.0 if you want others to reuse this freely.
+
+## A note on secrets
+
+If a `.env` file with real API keys was ever committed to this repo's git history, rotate those keys — deleting the file later doesn't remove it from old commits. Worth checking with:
+
+```bash
+git log --all --full-history -- .env
+```
